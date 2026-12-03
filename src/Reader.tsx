@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Download,
   House,
+  List,
   Maximize,
   Minimize,
   PanelTopClose,
@@ -128,6 +129,7 @@ type Props = {
   canBack: boolean
   canForward: boolean
   onClose: () => void
+  onBrowse: () => void
   onGo: (page: Location) => void
   onHistory: (offset: number) => void
   onBookmark: (title: string) => void
@@ -252,6 +254,9 @@ export function Reader(props: Props) {
             onClick={() => props.onHistory(1)}
           >
             <ArrowRight />
+          </button>
+          <button onClick={props.onBrowse}>
+            <List size={17} /> Resources
           </button>
           <button onClick={() => props.onGo({ course: course.id, path: course.entry, hash: '' })}>
             <House size={16} /> Course home

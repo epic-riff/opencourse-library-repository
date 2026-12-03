@@ -1,3 +1,4 @@
+import { CourseBrowser } from './CourseBrowser'
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -189,6 +190,8 @@ function App() {
   const serial = useRef(0)
   const jobActive = useRef(false)
   const indexing = useRef(Promise.resolve())
+  const [browsingId, setBrowsingId] = useState<string>()
+  const browsing = courses.find((item) => item.id === browsingId)
   const page = history.pages[history.at]
   const course = page && courses.find((item) => item.id === page.course)
 
@@ -274,7 +277,15 @@ function App() {
     return () => clearTimeout(delay)
   }, [query, section, courseFilter, subjectFilter, typeFilter, revision])
 
-  const closeReader = () => setHistory({ pages: [], at: -1 })
+  const clearReader = () => setHistory({ pages: [], at: -1 })
+  const closeReader = () => {
+    clearReader()
+    setBrowsingId(undefined)
+  }
+  const browseCourse = (id: string) => {
+    clearReader()
+    setBrowsingId(id)
+  }
   const navigate = useCallback((next: Location) => {
     setHistory((current) => {
       const active = current.pages[current.at]
@@ -483,8 +494,10 @@ function App() {
     }
   }
 
-  const openCourse = (item: Course, resume = false) =>
-    navigate((resume && progress[item.id]?.last) || { course: item.id, path: item.entry, hash: '' })
+  const openCourse = (item: Course, resume = false) => {
+    if (resume && progress[item.id]) navigate(progress[item.id].last)
+    else browseCourse(item.id)
+  }
   const lastOpened = (item: Course) => progress[item.id]?.activity || 0
   const recent = [...courses].filter(lastOpened).sort((a, b) => lastOpened(b) - lastOpened(a))
   const categories = [
@@ -589,7 +602,7 @@ function App() {
             {sections.map(([name, Icon]) => (
               <button
                 key={name}
-                aria-current={section === name && !page ? 'page' : undefined}
+                aria-current={section === name && !page && !browsing ? 'page' : undefined}
                 onClick={() => selectSection(name)}
               >
                 <Icon size={19} />
@@ -604,7 +617,7 @@ function App() {
         </aside>
       )}
       <main>
-        {!course && (
+        {!course && !browsing && (
           <header className="topbar">
             <button
               className="icon-button"
@@ -639,7 +652,18 @@ function App() {
             </button>
           </div>
         )}
-        {course && page ? (
+        {browsing && (
+          <div hidden={Boolean(page)}>
+            <CourseBrowser
+              key={browsing.id}
+              course={browsing}
+              progress={progress[browsing.id]}
+              onClose={closeReader}
+              onOpen={navigate}
+            />
+          </div>
+        )}
+        {course && page && (
           <Reader
             key={page.course + ':' + page.path + ':' + page.hash + ':' + (page.query || '')}
             course={course}
@@ -650,6 +674,7 @@ function App() {
             canBack={history.at > 0}
             canForward={history.at < history.pages.length - 1}
             onClose={closeReader}
+            onBrowse={() => browseCourse(course.id)}
             onGo={navigate}
             onHistory={(offset) => setHistory((current) => ({ ...current, at: current.at + offset }))}
             onComplete={() => void toggleComplete()}
@@ -661,7 +686,8 @@ function App() {
               })
             }
           />
-        ) : (
+        )}
+        {!course && !browsing && (
           <div className="content">
             <div className="page-heading">
               <div>
@@ -959,7 +985,9 @@ function App() {
                     <select
                       value={preferences.reading}
                       onChange={(event) =>
-                        void changePreferences({ reading: event.target.value as Preferences['reading'] })
+                        void changePreferences({
+                          reading: event.target.value as Preferences['reading'],
+                        })
                       }
                     >
                       <option value="original">Original</option>

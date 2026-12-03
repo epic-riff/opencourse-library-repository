@@ -8,7 +8,7 @@ OpenCourse Library is an installable, offline-first app for ZIP downloads of sta
 2. Tap **Share → Add to Home Screen**. If Safari offers **Open as Web App**, keep it enabled.
 3. Open **OpenCourse Library** from the Home Screen while connected. Wait for **Offline ready** in the sidebar or **Settings**.
 4. Tap **Import course** and pick the MIT Quantum Physics I ZIP in Files. Wait for the course card to appear.
-5. Open the course and choose **Lecture Notes**. Follow a lecture note to its resource page, then open its PDF. The video gallery includes links and transcripts where the ZIP supplies them. Streaming video requires internet access.
+5. Open the course and use the resource categories or search to find lecture notes, readings, or assignments. Open any listed PDF directly, or choose **Original course site** to browse MIT’s original pages. Use **Resources** in the reader to return to the list. The video gallery includes links and transcripts where the ZIP supplies them. Streaming video requires internet access.
 6. Bookmark a resource or mark a page complete using the reader toolbar.
 7. Turn on Airplane Mode and make sure Wi-Fi is off. Return to the app and open another course page and PDF. Close the app and reopen it from the Home Screen. **Continue Reading** should return you to the last resource.
 8. In **Settings → Backup and restore**, choose **Export library** and save the ZIP in Files. Keep a copy outside the browser.

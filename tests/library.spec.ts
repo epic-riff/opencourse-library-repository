@@ -9,8 +9,10 @@ const navigation = (page: Page, name: string) =>
   page.getByRole('navigation', { name: 'Library navigation' }).getByRole('button', { name, exact: true })
 const reader = (page: Page) => page.frameLocator('iframe[sandbox]')
 const inputs = (page: Page, position = 0) => page.locator('input[type=file]').nth(position)
-const openCourse = (page: Page, name = title) =>
-  page.getByRole('button', { name: 'Open ' + name, exact: true }).click()
+const openCourse = async (page: Page, name = title) => {
+  await page.getByRole('button', { name: 'Open ' + name, exact: true }).click()
+  await page.getByRole('button', { name: 'Original course site', exact: true }).click()
+}
 
 async function importSample(page: Page) {
   await inputs(page).setInputFiles(sample)
@@ -273,6 +275,11 @@ test('provided MIT OCW archive imports with nested navigation and local styling'
   await expect(frame.locator('a[data-course-link*=".pdf"]').first()).toBeVisible()
   await frame.locator('a[data-course-link*=".pdf"]').first().click()
   await expect(page.getByText(/Page 1 of \d+/)).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('button', { name: 'Resources', exact: true }).click()
+  const catalog = page.getByRole('region', { name: 'Course resources' })
+  const lectures = catalog.getByRole('region', { name: 'Lectures & notes' })
+  await lectures.getByRole('button', { name: /Lecture 1: Introduction to Superposition.*PDF/i }).click()
+  await expect(page.getByText(/Page 1 of \d+/)).toBeVisible({ timeout: 30_000 })
 })
 
 test('an application update preserves imported data and stays offline-capable', async ({
@@ -304,4 +311,26 @@ test('an application update preserves imported data and stays offline-capable', 
   } finally {
     await writeFile(precursor, original)
   }
+})
+
+test('the course browser groups and filters resources and returns from the reader offline', async ({
+  page,
+  context,
+}) => {
+  await page.goto('./')
+  await ready(page)
+  await importSample(page)
+  await context.setOffline(true)
+  await page.reload()
+  await page.getByRole('button', { name: 'Open ' + title, exact: true }).click()
+  const browser = page.getByRole('region', { name: 'Course resources' })
+  await browser.getByRole('searchbox', { name: 'Search this course' }).fill('orbits.pdf')
+  await browser.getByRole('button', { name: /orbits\.pdf/i }).click()
+  await expect(page.getByText('Page 1 of 1', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Resources', exact: true }).click()
+  await expect(browser.getByRole('searchbox', { name: 'Search this course' })).toHaveValue('orbits.pdf')
+  await browser.getByRole('searchbox', { name: 'Search this course' }).clear()
+  await browser.getByRole('combobox', { name: 'Resource category' }).selectOption('Lectures & notes')
+  await expect(browser.getByRole('button', { name: /Orbits and Gravity/ })).toBeVisible()
+  await expect(browser.getByRole('button', { name: /orbits\.pdf/i })).toHaveCount(0)
 })
