@@ -4,7 +4,7 @@ OpenCourse Library is an installable, offline-first app for ZIP downloads of sta
 
 ## Use on iPad
 
-1. Open the GitHub Pages address in Safari. The repository setup below uses an address ending in `/opencourse-library/`.
+1. Open the GitHub Pages address in Safari. The repository setup below uses an address ending in `/opencourse-library-repository/`.
 2. Tap **Share → Add to Home Screen**. If Safari offers **Open as Web App**, keep it enabled.
 3. Open **OpenCourse Library** from the Home Screen while connected. Wait for **Offline ready** in the sidebar or **Settings**.
 4. Tap **Import course** and pick the MIT Quantum Physics I ZIP in Files. Wait for the course card to appear.
@@ -29,7 +29,7 @@ npm ci
 npm run dev
 ```
 
-Open the `/opencourse-library/` URL printed by Vite. The development command serves a production build so the service worker can exercise the same routes and caches as GitHub Pages. Rebuild after edits. For UI-only hot reloading, `npx vite` serves the React source without a production offline cache.
+Open the `/opencourse-library-repository/` URL printed by Vite. The development command serves a production build so the service worker can exercise the same routes and caches as GitHub Pages. Rebuild after edits. For UI-only hot reloading, `npx vite` serves the React source without a production offline cache.
 
 ```powershell
 npm run format
@@ -40,7 +40,7 @@ npx playwright install chromium
 npm test
 ```
 
-The browser tests exercise the build at `http://127.0.0.1:4173/opencourse-library/`. To include the optional test for the original MIT Quantum Physics I archive, set a local path first. Keep that archive outside this repository.
+The browser tests exercise the build at `http://127.0.0.1:4173/opencourse-library-repository/`. To include the optional test for the original MIT Quantum Physics I archive, set a local path first. Keep that archive outside this repository.
 
 ```powershell
 $env:OCW_TEST_ZIP = 'C:\Users\You\Downloads\8.04-spring-2013.zip'
@@ -51,12 +51,12 @@ Use `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to select a compatible system Chromium inst
 
 ## GitHub Pages
 
-1. Use an empty repository named `opencourse-library` and a main branch named `main`.
+1. Use an empty repository named `opencourse-library-repository` and a main branch named `main`.
 2. In **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**.
 3. Push the source. The workflow installs dependencies, checks formatting and types, runs Playwright, and publishes `dist/` after the tests pass. If you set the Pages source after the first push, run **Build, test and deploy** again from **Actions**.
 4. Open the URL reported by the **github-pages** environment and confirm that **Offline ready** appears.
 
-The Vite base, service-worker scope, and manifest all use the project subdirectory. If the repository name changes, adjust the Vite base and browser test URL together. A downloadable production build can be served from a host configured to serve the folder at `/opencourse-library/` over HTTPS or localhost. Opening `index.html` directly from disk cannot install a service worker.
+The Vite base, service-worker scope, and manifest all use the project subdirectory. If the repository name changes, adjust the Vite base and browser test URL together. A downloadable production build can be served from a host configured to serve the folder at `/opencourse-library-repository/` over HTTPS or localhost. Opening `index.html` directly from disk cannot install a service worker.
 
 ## Back up and restore
 
